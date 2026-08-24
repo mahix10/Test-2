@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Pipe TXT to Excel</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    input,
+    button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin-top: 15px;
+    }
+
+    button {
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    #status {
+      margin-top: 20px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>TXT → Excel Converter</h2>
+
+  <p>
+    Expected format:
+    A|B|C|D1|D2|D3|E
+  </p>
+
+  <input
+    type="file"
+    id="fileInput"
+    accept=".txt"
+  >
+
+  <button onclick="convertTXT()">
+    Convert to Excel
+  </button>
+
+  <div id="status"></div>
+
+</div>
+
+<script>
+
+function convertTXT() {
+
+  const fileInput =
+    document.getElementById("fileInput");
+
+  const status =
+    document.getElementById("status");
+
+  if (!fileInput.files.length) {
+
+    status.textContent =
+      "Please choose a TXT file.";
+
+    return;
+  }
+
+  const file =
+    fileInput.files[0];
+
+  const reader =
+    new FileReader();
+
+
+  reader.onload = function(event) {
+
+    const text =
+      event.target.result;
+
+    const lines = text
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(line => line !== "");
+
+
+    const rows = [];
+
+    rows.push([
+      "Column A",
+      "Column B",
+      "Column C",
+      "Column D",
+      "Column E"
+    ]);
+
+
+    let skipped = 0;
+
+
+    for (const line of lines) {
+
+      const parts =
+        line.split("|");
+
+
+      if (parts.length < 7) {
+
+        skipped++;
+
+        continue;
+      }
+
+
+      const columnA =
+        parts[0];
+
+
+      const columnB =
+        parts[1];
+
+
+      const columnC =
+        parts[2];
+
+
+      /*
+        Preserve the pipes
+        inside Column D
+      */
+
+      const columnD =
+        parts
+          .slice(3, 6)
+          .join("|");
+
+
+      /*
+        Everything after the
+        D section goes to E.
+      */
+
+      const columnE =
+        parts
+          .slice(6)
+          .join("|");
+
+
+      rows.push([
+        columnA,
+        columnB,
+        columnC,
+        columnD,
+        columnE
+      ]);
+
+    }
+
+
+    const worksheet =
+      XLSX.utils.aoa_to_sheet(rows);
+
+
+    worksheet["!cols"] = [
+
+      { wch: 20 },
+
+      { wch: 20 },
+
+      { wch: 25 },
+
+      { wch: 50 },
+
+      { wch: 70 }
+
+    ];
+
+
+    const workbook =
+      XLSX.utils.book_new();
+
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      "Converted Data"
+    );
+
+
+    XLSX.writeFile(
+      workbook,
+      "converted.xlsx"
+    );
+
+
+    status.textContent =
+      "Converted: " +
+      (rows.length - 1) +
+      " rows\nSkipped: " +
+      skipped +
+      " rows";
+
+  };
+
+
+  reader.readAsText(file);
+
+}
+
+</script>
+
+</body>
+</html>
