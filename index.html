@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Pipe TXT to Excel</title>
+  <title>TXT → Excel Converter</title>
 
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #f4f4f4;
+      background: #f5f5f5;
       padding: 30px;
     }
 
@@ -24,12 +23,7 @@
       box-shadow: 0 5px 20px rgba(0,0,0,0.08);
     }
 
-    h2 {
-      margin-top: 0;
-    }
-
-    input,
-    button {
+    input, button {
       width: 100%;
       box-sizing: border-box;
       padding: 13px;
@@ -51,125 +45,83 @@
 <body>
 
 <div class="container">
-
   <h2>TXT → Excel Converter</h2>
 
-  <p>
-    Expected format:
-    A|B|C|D1|D2|D3|E
-  </p>
+  <p>Format: A|B|C|D1|D2|D3|D4|E</p>
 
-  <input
-    type="file"
-    id="fileInput"
-    accept=".txt"
-  >
+  <input type="file" id="fileInput" accept=".txt">
 
   <button onclick="convertTXT()">
-    Convert to Excel
+    Convert & Download Excel
   </button>
 
   <div id="status"></div>
-
 </div>
 
 <script>
-
 function convertTXT() {
 
-  const fileInput =
-    document.getElementById("fileInput");
-
-  const status =
-    document.getElementById("status");
+  const fileInput = document.getElementById("fileInput");
+  const status = document.getElementById("status");
 
   if (!fileInput.files.length) {
-
-    status.textContent =
-      "Please choose a TXT file.";
-
+    status.textContent = "Please select a TXT file.";
     return;
   }
 
-  const file =
-    fileInput.files[0];
-
-  const reader =
-    new FileReader();
-
+  const file = fileInput.files[0];
+  const reader = new FileReader();
 
   reader.onload = function(event) {
 
-    const text =
-      event.target.result;
+    // Read original text exactly
+    const text = event.target.result;
 
-    const lines = text
-      .split(/\r?\n/)
-      .map(line => line.trim())
-      .filter(line => line !== "");
+    // Only separate by new lines.
+    // No trim() is used, so spaces/symbols are preserved.
+    const lines = text.split(/\r?\n/);
 
+    const rows = [
+      [
+        "Column A",
+        "Column B",
+        "Column C",
+        "Column D",
+        "Column E"
+      ]
+    ];
 
-    const rows = [];
-
-    rows.push([
-      "Column A",
-      "Column B",
-      "Column C",
-      "Column D",
-      "Column E"
-    ]);
-
-
+    let converted = 0;
     let skipped = 0;
-
 
     for (const line of lines) {
 
-      const parts =
-        line.split("|");
-
-
-      if (parts.length < 7) {
-
-        skipped++;
-
+      if (line === "") {
         continue;
       }
 
+      const parts = line.split("|");
 
-      const columnA =
-        parts[0];
+      if (parts.length < 8) {
+        skipped++;
+        continue;
+      }
 
+      // First 3 sections
+      const columnA = parts[0];
+      const columnB = parts[1];
+      const columnC = parts[2];
 
-      const columnB =
-        parts[1];
+      // Preserve | between these 4 sections
+      const columnD = parts
+        .slice(3, 7)
+        .join("|");
 
-
-      const columnC =
-        parts[2];
-
-
-      /*
-        Preserve the pipes
-        inside Column D
-      */
-
-      const columnD =
-        parts
-          .slice(3, 6)
-          .join("|");
-
-
-      /*
-        Everything after the
-        D section goes to E.
-      */
-
-      const columnE =
-        parts
-          .slice(6)
-          .join("|");
-
+      // Remaining content
+      // If it itself contains |, those are preserved too.
+      const columnE = parts
+        .slice(7)
+        .join("|");
 
       rows.push([
         columnA,
@@ -179,59 +131,44 @@ function convertTXT() {
         columnE
       ]);
 
+      converted++;
     }
 
-
-    const worksheet =
-      XLSX.utils.aoa_to_sheet(rows);
-
+    const worksheet = XLSX.utils.aoa_to_sheet(rows);
 
     worksheet["!cols"] = [
-
-      { wch: 20 },
-
-      { wch: 20 },
-
       { wch: 25 },
-
-      { wch: 50 },
-
-      { wch: 70 }
-
+      { wch: 25 },
+      { wch: 30 },
+      { wch: 70 },
+      { wch: 100 }
     ];
 
-
-    const workbook =
-      XLSX.utils.book_new();
-
+    const workbook = XLSX.utils.book_new();
 
     XLSX.utils.book_append_sheet(
       workbook,
       worksheet,
-      "Converted Data"
+      "Data"
     );
-
 
     XLSX.writeFile(
       workbook,
       "converted.xlsx"
     );
 
-
     status.textContent =
-      "Converted: " +
-      (rows.length - 1) +
-      " rows\nSkipped: " +
-      skipped +
-      " rows";
-
+      "Done!\n" +
+      "Converted: " + converted +
+      "\nSkipped: " + skipped;
   };
 
+  reader.onerror = function() {
+    status.textContent = "Could not read the file.";
+  };
 
-  reader.readAsText(file);
-
+  reader.readAsText(file, "UTF-8");
 }
-
 </script>
 
 </body>
