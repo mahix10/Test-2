@@ -1,32 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TXT → Excel Converter</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TXT to XLSX Converter</title>
 
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #f5f5f5;
+      background: #f4f4f4;
+      margin: 0;
       padding: 30px;
     }
 
-    .container {
+    .box {
       max-width: 700px;
       margin: auto;
-      background: white;
+      background: #fff;
       padding: 25px;
       border-radius: 12px;
-      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
     }
 
-    input, button {
+    h2 {
+      margin-top: 0;
+    }
+
+    input,
+    button {
       width: 100%;
       box-sizing: border-box;
-      padding: 13px;
+      padding: 12px;
       margin-top: 15px;
     }
 
@@ -36,7 +42,7 @@
     }
 
     #status {
-      margin-top: 20px;
+      margin-top: 18px;
       white-space: pre-line;
     }
   </style>
@@ -44,41 +50,47 @@
 
 <body>
 
-<div class="container">
-  <h2>TXT → Excel Converter</h2>
+<div class="box">
+  <h2>TXT → Excel</h2>
 
-  <p>Format: A|B|C|D1|D2|D3|D4|E</p>
+  <p>
+    Format:
+    A|B|C|D1|D2|D3|D4|E
+  </p>
 
-  <input type="file" id="fileInput" accept=".txt">
+  <input
+    type="file"
+    id="fileInput"
+    accept=".txt"
+  />
 
-  <button onclick="convertTXT()">
-    Convert & Download Excel
+  <button onclick="convertFile()">
+    Convert & Download
   </button>
 
   <div id="status"></div>
 </div>
 
 <script>
-function convertTXT() {
+function convertFile() {
 
-  const fileInput = document.getElementById("fileInput");
+  const input = document.getElementById("fileInput");
   const status = document.getElementById("status");
 
-  if (!fileInput.files.length) {
-    status.textContent = "Please select a TXT file.";
+  if (!input.files.length) {
+    status.textContent = "Select a TXT file.";
     return;
   }
 
-  const file = fileInput.files[0];
+  const file = input.files[0];
   const reader = new FileReader();
 
   reader.onload = function(event) {
 
-    // Read original text exactly
     const text = event.target.result;
 
-    // Only separate by new lines.
-    // No trim() is used, so spaces/symbols are preserved.
+    // Do not trim individual lines.
+    // This preserves spaces and symbols.
     const lines = text.split(/\r?\n/);
 
     const rows = [
@@ -96,7 +108,7 @@ function convertTXT() {
 
     for (const line of lines) {
 
-      if (line === "") {
+      if (line.length === 0) {
         continue;
       }
 
@@ -107,21 +119,20 @@ function convertTXT() {
         continue;
       }
 
-      // First 3 sections
       const columnA = parts[0];
       const columnB = parts[1];
       const columnC = parts[2];
 
-      // Preserve | between these 4 sections
-      const columnD = parts
-        .slice(3, 7)
-        .join("|");
+      // Preserve these pipes exactly
+      const columnD =
+        parts[3] + "|" +
+        parts[4] + "|" +
+        parts[5] + "|" +
+        parts[6];
 
       // Remaining content
-      // If it itself contains |, those are preserved too.
-      const columnE = parts
-        .slice(7)
-        .join("|");
+      const columnE =
+        parts.slice(7).join("|");
 
       rows.push([
         columnA,
@@ -134,7 +145,24 @@ function convertTXT() {
       converted++;
     }
 
-    const worksheet = XLSX.utils.aoa_to_sheet(rows);
+    const worksheet =
+      XLSX.utils.aoa_to_sheet(rows);
+
+    // Force every cell to text
+    for (const cellAddress in worksheet) {
+
+      if (cellAddress.startsWith("!")) {
+        continue;
+      }
+
+      const cell = worksheet[cellAddress];
+
+      if (cell.v !== undefined && cell.v !== null) {
+        cell.v = String(cell.v);
+        cell.t = "s";
+        cell.z = "@";
+      }
+    }
 
     worksheet["!cols"] = [
       { wch: 25 },
@@ -144,7 +172,8 @@ function convertTXT() {
       { wch: 100 }
     ];
 
-    const workbook = XLSX.utils.book_new();
+    const workbook =
+      XLSX.utils.book_new();
 
     XLSX.utils.book_append_sheet(
       workbook,
@@ -164,7 +193,7 @@ function convertTXT() {
   };
 
   reader.onerror = function() {
-    status.textContent = "Could not read the file.";
+    status.textContent = "Could not read file.";
   };
 
   reader.readAsText(file, "UTF-8");
