@@ -1,203 +1,3239 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TXT to XLSX Converter</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<title>Mahi xD - TXT to XLSX Converter</title>
 
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f4f4;
-      margin: 0;
-      padding: 30px;
+<!-- XLSX with cell styling support -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:Arial,sans-serif;
+    color:#fff;
+
+    background:
+        radial-gradient(circle at top left,#143f68 0%,transparent 30%),
+        radial-gradient(circle at top right,#5c2176 0%,transparent 28%),
+        linear-gradient(135deg,#07111e,#101d31 50%,#170e25);
+}
+
+.navbar{
+    position:sticky;
+    top:0;
+    z-index:1000;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:18px 24px;
+
+    background:rgba(7,16,30,.90);
+    backdrop-filter:blur(15px);
+
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.logo{
+    font-size:30px;
+    font-weight:900;
+
+    background:linear-gradient(
+        90deg,
+        #00e5ff,
+        #8755ff,
+        #ff4c9a
+    );
+
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.menu{
+    color:#dfe9f5;
+    font-size:25px;
+}
+
+.container{
+    width:min(1100px,calc(100% - 22px));
+    margin:28px auto 50px;
+}
+
+.hero{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.hero h1{
+    margin:0 0 8px;
+    font-size:37px;
+
+    background:linear-gradient(
+        90deg,
+        #56e7ff,
+        #aa63ff,
+        #ff5b9d
+    );
+
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.hero p{
+    color:#acbdd2;
+    line-height:1.6;
+}
+
+.card{
+    margin-bottom:24px;
+    padding:24px;
+
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:20px;
+
+    background:rgba(22,37,59,.93);
+
+    box-shadow:0 15px 45px rgba(0,0,0,.26);
+}
+
+.card h2{
+    margin:0 0 8px;
+    font-size:25px;
+}
+
+.card p{
+    color:#afbed1;
+    line-height:1.65;
+}
+
+.upload-box{
+    padding:36px 18px;
+
+    text-align:center;
+
+    border:2px dashed #536a84;
+    border-radius:17px;
+
+    background:rgba(255,255,255,.025);
+
+    transition:.2s;
+}
+
+.upload-box:hover{
+    border-color:#a85bff;
+    background:rgba(168,91,255,.05);
+}
+
+input[type=file]{
+    display:none;
+}
+
+.choose-btn{
+    display:inline-block;
+
+    margin-top:15px;
+    padding:14px 25px;
+
+    border-radius:12px;
+
+    background:linear-gradient(
+        90deg,
+        #008cff,
+        #7b2cff
+    );
+
+    cursor:pointer;
+    font-weight:bold;
+
+    box-shadow:0 8px 20px rgba(76,76,255,.25);
+}
+
+.filename{
+    margin-top:16px;
+    color:#61e5ff;
+    word-break:break-all;
+}
+
+.field-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:11px;
+}
+
+.field-btn{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    width:100%;
+    padding:14px;
+
+    border:1px solid #4e647e;
+    border-radius:12px;
+
+    background:linear-gradient(
+        135deg,
+        #293b54,
+        #354b68
+    );
+
+    color:#eef6ff;
+
+    cursor:pointer;
+    font-size:15px;
+
+    transition:.2s;
+}
+
+.field-btn:hover{
+    transform:translateY(-1px);
+    border-color:#b15cff;
+}
+
+.plus{
+    font-size:23px;
+}
+
+.selected-box{
+    min-height:95px;
+    margin-top:18px;
+    padding:17px;
+
+    border:2px dashed #536a83;
+    border-radius:15px;
+
+    background:rgba(255,255,255,.02);
+}
+
+.label{
+    margin-bottom:12px;
+    color:#9fb1c7;
+}
+
+.chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+}
+
+.chip{
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+
+    padding:9px 14px;
+
+    border-radius:999px;
+
+    background:linear-gradient(
+        90deg,
+        #6e32ff,
+        #d62cff
+    );
+
+    font-weight:bold;
+}
+
+.chip span{
+    cursor:pointer;
+    font-size:18px;
+}
+
+.instructions{
+    margin:16px 0;
+    padding:14px 16px;
+
+    border-left:4px solid #9d55ff;
+    border-radius:10px;
+
+    background:rgba(145,81,255,.11);
+
+    color:#e5deff;
+    line-height:1.7;
+}
+
+.important{
+    margin:14px 0;
+    padding:14px;
+
+    border:1px solid rgba(255,90,130,.35);
+    border-radius:12px;
+
+    background:rgba(255,77,120,.08);
+
+    color:#ffb2c6;
+    line-height:1.6;
+}
+
+.columns{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:11px;
+
+    margin-top:18px;
+}
+
+.column-box{
+    min-height:165px;
+    padding:13px;
+
+    border:1px solid #425771;
+    border-radius:14px;
+
+    background:rgba(255,255,255,.025);
+
+    cursor:pointer;
+
+    transition:.2s;
+}
+
+.column-box:hover{
+    border-color:#788cff;
+}
+
+.active-column{
+    border:2px solid #a653ff;
+
+    background:rgba(166,83,255,.055);
+
+    box-shadow:0 0 18px rgba(166,83,255,.32);
+}
+
+.column-title{
+    margin-bottom:12px;
+
+    text-align:center;
+
+    color:#61dfff;
+    font-weight:800;
+}
+
+.column-fields{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+}
+
+.mini-chip{
+    display:flex;
+    align-items:center;
+    gap:7px;
+
+    max-width:100%;
+
+    padding:7px 9px;
+
+    border-radius:999px;
+
+    background:linear-gradient(
+        90deg,
+        #ff4c8d,
+        #853cff
+    );
+
+    font-size:12px;
+    word-break:break-word;
+}
+
+.mini-chip span{
+    cursor:pointer;
+}
+
+.section-title{
+    margin:22px 0 13px;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:11px;
+
+    margin-top:19px;
+}
+
+button{
+    font-family:inherit;
+}
+
+.main-btn,
+.secondary-btn,
+.copy-btn,
+.danger-btn{
+    padding:14px 20px;
+
+    border:none;
+    border-radius:12px;
+
+    color:white;
+
+    cursor:pointer;
+    font-size:15px;
+    font-weight:bold;
+
+    transition:.2s;
+}
+
+.main-btn:hover,
+.secondary-btn:hover,
+.copy-btn:hover,
+.danger-btn:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.08);
+}
+
+.main-btn{
+    flex:1;
+    min-width:190px;
+
+    background:linear-gradient(
+        90deg,
+        #00b894,
+        #168ff0,
+        #963cff
+    );
+}
+
+.copy-btn{
+    flex:1;
+    min-width:190px;
+
+    background:linear-gradient(
+        90deg,
+        #00c6ff,
+        #0072ff
+    );
+}
+
+.secondary-btn{
+    background:#364b64;
+}
+
+.danger-btn{
+    background:linear-gradient(
+        90deg,
+        #ff416c,
+        #ff4b2b
+    );
+}
+
+.preview-wrap,
+.duplicate-table-wrap{
+    margin-top:17px;
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    min-width:720px;
+
+    border-collapse:collapse;
+}
+
+th,
+td{
+    padding:10px;
+
+    border:1px solid #405570;
+
+    text-align:left;
+
+    white-space:nowrap;
+
+    max-width:350px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+th{
+    background:#243950;
+    color:#69e5ff;
+}
+
+td{
+    background:rgba(255,255,255,.025);
+}
+
+.preview-duplicate td{
+    background:rgba(255,66,105,.16);
+    color:#ffbecd;
+}
+
+textarea{
+    width:100%;
+    min-height:280px;
+
+    padding:16px;
+
+    resize:vertical;
+
+    border:1px solid #536a84;
+    border-radius:14px;
+
+    outline:none;
+
+    background:#0b1727;
+    color:#eef6ff;
+
+    font-family:Consolas,monospace;
+    font-size:14px;
+    line-height:1.55;
+}
+
+textarea:focus{
+    border-color:#a554ff;
+    box-shadow:0 0 0 3px rgba(165,84,255,.12);
+}
+
+.status{
+    margin-top:18px;
+
+    white-space:pre-line;
+
+    color:#a3ffca;
+    line-height:1.7;
+}
+
+.warning{
+    color:#ffd36c;
+}
+
+.duplicate-summary{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+
+    margin-top:18px;
+}
+
+.summary-box{
+    padding:15px;
+
+    text-align:center;
+
+    border:1px solid #455b74;
+    border-radius:13px;
+
+    background:rgba(255,255,255,.04);
+}
+
+.summary-number{
+    display:block;
+    margin-bottom:5px;
+
+    color:#69e6ff;
+
+    font-size:25px;
+    font-weight:900;
+}
+
+.duplicate-value{
+    white-space:pre-wrap;
+    word-break:break-all;
+}
+
+.badge{
+    display:inline-block;
+
+    padding:6px 10px;
+    margin-bottom:13px;
+
+    border-radius:999px;
+
+    background:rgba(255,91,130,.12);
+
+    color:#ff99b4;
+
+    font-size:12px;
+    font-weight:bold;
+}
+
+.footer{
+    padding:20px;
+
+    text-align:center;
+
+    color:#71849b;
+}
+
+@media(max-width:850px){
+
+    .columns{
+        grid-template-columns:1fr;
     }
 
-    .box {
-      max-width: 700px;
-      margin: auto;
-      background: #fff;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+    .column-box{
+        min-height:95px;
+    }
+}
+
+@media(max-width:600px){
+
+    .container{
+        width:calc(100% - 18px);
     }
 
-    h2 {
-      margin-top: 0;
+    .card{
+        padding:17px;
     }
 
-    input,
-    button {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      margin-top: 15px;
+    .field-grid{
+        grid-template-columns:1fr 1fr;
     }
 
-    button {
-      cursor: pointer;
-      font-size: 16px;
+    .duplicate-summary{
+        grid-template-columns:1fr;
     }
 
-    #status {
-      margin-top: 18px;
-      white-space: pre-line;
+    .hero h1{
+        font-size:29px;
     }
-  </style>
+}
+</style>
 </head>
 
 <body>
 
-<div class="box">
-  <h2>TXT → Excel</h2>
+<div class="navbar">
 
-  <p>
-    Format:
-    A|B|C|D1|D2|D3|D4|E
-  </p>
+    <div class="logo">
+        Mahi xD
+    </div>
 
-  <input
-    type="file"
-    id="fileInput"
-    accept=".txt"
-  />
+    <div class="menu">
+        ☰
+    </div>
 
-  <button onclick="convertFile()">
-    Convert & Download
-  </button>
-
-  <div id="status"></div>
 </div>
 
+
+<div class="container">
+
+    <div class="hero">
+
+        <h1>
+            Mahi xD Converter
+        </h1>
+
+        <p>
+            Custom TXT → Excel Converter + UID / Email Duplicate Detector
+        </p>
+
+    </div>
+
+
+    <!-- ==========================
+         FILE UPLOAD
+    =========================== -->
+
+    <div class="card">
+
+        <h2>
+            1. TXT File Upload
+        </h2>
+
+        <p>
+            প্রথমে তোমার TXT file select করো।
+        </p>
+
+        <div class="upload-box">
+
+            <div>
+                TXT File Select করো
+            </div>
+
+            <label
+                for="fileInput"
+                class="choose-btn"
+            >
+                Choose TXT File
+            </label>
+
+            <input
+                type="file"
+                id="fileInput"
+                accept=".txt,text/plain"
+            >
+
+            <div
+                class="filename"
+                id="fileName"
+            >
+                No file selected
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================
+         INPUT FORMAT
+    =========================== -->
+
+    <div class="card">
+
+        <h2>
+            2. Current TXT Format
+        </h2>
+
+        <p>
+            TXT-এর line-এ data যেই order-এ আছে,
+            ঠিক সেই order-এ field click করো।
+        </p>
+
+        <div
+            id="currentFieldButtons"
+            class="field-grid"
+        ></div>
+
+
+        <div class="selected-box">
+
+            <div class="label">
+                Selected TXT Format:
+            </div>
+
+            <div
+                id="currentFormatChips"
+                class="chips"
+            ></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================
+         OUTPUT FORMAT
+    =========================== -->
+
+    <div class="card">
+
+        <h2>
+            3. Excel Output Format
+        </h2>
+
+        <div class="instructions">
+
+            প্রথমে Column A / B / C / D / E select করো।
+
+            তারপর যে field ওই column-এ দিতে চাও,
+            সেই field-এ click করো।
+
+            একই column-এ একাধিক field দিলে
+            তাদের মাঝখানে শুধু <b>|</b> থাকবে।
+
+        </div>
+
+
+        <div class="important">
+
+            Duplicate Rule:
+            <b>UID অথবা Email/Hotmail — যেকোনো একটি একই হলেই</b>
+            ওই duplicate-এর সব Excel row highlight হবে।
+
+        </div>
+
+
+        <div class="columns">
+
+            <div
+                class="column-box active-column"
+                data-column="0"
+                onclick="selectColumn(0)"
+            >
+                <div class="column-title">
+                    Column A
+                </div>
+
+                <div
+                    id="outputCol0"
+                    class="column-fields"
+                ></div>
+            </div>
+
+
+            <div
+                class="column-box"
+                data-column="1"
+                onclick="selectColumn(1)"
+            >
+                <div class="column-title">
+                    Column B
+                </div>
+
+                <div
+                    id="outputCol1"
+                    class="column-fields"
+                ></div>
+            </div>
+
+
+            <div
+                class="column-box"
+                data-column="2"
+                onclick="selectColumn(2)"
+            >
+                <div class="column-title">
+                    Column C
+                </div>
+
+                <div
+                    id="outputCol2"
+                    class="column-fields"
+                ></div>
+            </div>
+
+
+            <div
+                class="column-box"
+                data-column="3"
+                onclick="selectColumn(3)"
+            >
+                <div class="column-title">
+                    Column D
+                </div>
+
+                <div
+                    id="outputCol3"
+                    class="column-fields"
+                ></div>
+            </div>
+
+
+            <div
+                class="column-box"
+                data-column="4"
+                onclick="selectColumn(4)"
+            >
+                <div class="column-title">
+                    Column E
+                </div>
+
+                <div
+                    id="outputCol4"
+                    class="column-fields"
+                ></div>
+            </div>
+
+        </div>
+
+
+        <div class="section-title">
+            Select Field
+        </div>
+
+
+        <div
+            id="outputFieldButtons"
+            class="field-grid"
+        ></div>
+
+
+        <div class="actions">
+
+            <button
+                class="secondary-btn"
+                onclick="clearOutput()"
+            >
+                Clear Output
+            </button>
+
+            <button
+                class="main-btn"
+                onclick="showPreview()"
+            >
+                Preview Data
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================
+         PREVIEW + DOWNLOAD
+    =========================== -->
+
+    <div class="card">
+
+        <h2>
+            4. Preview / Copy / Download
+        </h2>
+
+        <p>
+            Excel file-এর শেষে automatically
+            <b>10টি blank row</b> রাখা হবে।
+        </p>
+
+
+        <div
+            id="previewMessage"
+            class="warning"
+        >
+            এখনো preview তৈরি হয়নি।
+        </div>
+
+
+        <div class="preview-wrap">
+
+            <table
+                id="previewTable"
+                style="display:none"
+            >
+
+                <thead>
+
+                    <tr>
+                        <th>Column A</th>
+                        <th>Column B</th>
+                        <th>Column C</th>
+                        <th>Column D</th>
+                        <th>Column E</th>
+                    </tr>
+
+                </thead>
+
+                <tbody
+                    id="previewBody"
+                ></tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="actions">
+
+            <button
+                class="copy-btn"
+                onclick="copyExcelData()"
+            >
+                📋 Copy Excel Data
+            </button>
+
+            <button
+                class="main-btn"
+                onclick="convertAndDownload()"
+            >
+                ⬇ Convert & Download XLSX
+            </button>
+
+        </div>
+
+
+        <div
+            id="status"
+            class="status"
+        ></div>
+
+    </div>
+
+
+    <!-- ==========================
+         DUPLICATE CHECKER
+    =========================== -->
+
+    <div class="card">
+
+        <h2>
+            5. Duplicate Checker
+        </h2>
+
+        <p>
+            Data paste করলে UID অথবা Email/Hotmail duplicate
+            কোন কোন line-এ আছে সেটা দেখাবে।
+        </p>
+
+        <div class="badge">
+            UID OR EMAIL DUPLICATE MODE
+        </div>
+
+
+        <textarea
+            id="duplicateInput"
+            placeholder="এখানে data paste করো..."
+        ></textarea>
+
+
+        <div class="actions">
+
+            <button
+                class="main-btn"
+                onclick="checkPastedDuplicates()"
+            >
+                Check Duplicate
+            </button>
+
+            <button
+                class="danger-btn"
+                onclick="clearDuplicateChecker()"
+            >
+                Clear
+            </button>
+
+        </div>
+
+
+        <div
+            id="duplicateSummary"
+            class="duplicate-summary"
+            style="display:none"
+        >
+
+            <div class="summary-box">
+
+                <span
+                    id="dupTotalLines"
+                    class="summary-number"
+                >
+                    0
+                </span>
+
+                Total Lines
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <span
+                    id="uidDuplicateCount"
+                    class="summary-number"
+                >
+                    0
+                </span>
+
+                Duplicate UID
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <span
+                    id="emailDuplicateCount"
+                    class="summary-number"
+                >
+                    0
+                </span>
+
+                Duplicate Email
+
+            </div>
+
+        </div>
+
+
+        <div class="duplicate-table-wrap">
+
+            <table
+                id="duplicateTable"
+                style="display:none"
+            >
+
+                <thead>
+
+                    <tr>
+                        <th>Type</th>
+                        <th>Duplicate Value</th>
+                        <th>Count</th>
+                        <th>Line Numbers</th>
+                    </tr>
+
+                </thead>
+
+                <tbody
+                    id="duplicateBody"
+                ></tbody>
+
+            </table>
+
+        </div>
+
+
+        <div
+            id="duplicateStatus"
+            class="status"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<div class="footer">
+    Mahi xD • TXT → XLSX Smart Converter
+</div>
+
+
 <script>
-function convertFile() {
 
-  const input = document.getElementById("fileInput");
-  const status = document.getElementById("status");
+/* ======================================
+   FIELD LIST
+====================================== */
 
-  if (!input.files.length) {
-    status.textContent = "Select a TXT file.";
-    return;
-  }
+const AVAILABLE_FIELDS = [
 
-  const file = input.files[0];
-  const reader = new FileReader();
+    "UID",
+    "Password",
+    "2FA",
+    "Email",
+    "Email Pass",
+    "Token",
+    "Client ID",
+    "Cookies"
 
-  reader.onload = function(event) {
+];
 
-    const text = event.target.result;
 
-    // Do not trim individual lines.
-    // This preserves spaces and symbols.
-    const lines = text.split(/\r?\n/);
+let rawText = "";
+
+let lines = [];
+
+let currentFormat = [];
+
+let outputColumns = [
+    [],
+    [],
+    [],
+    [],
+    []
+];
+
+let selectedColumn = 0;
+
+
+/* ======================================
+   CREATE BUTTONS
+====================================== */
+
+function buildFieldButtons(){
+
+    const currentBox =
+        document.getElementById(
+            "currentFieldButtons"
+        );
+
+
+    const outputBox =
+        document.getElementById(
+            "outputFieldButtons"
+        );
+
+
+    currentBox.innerHTML = "";
+
+    outputBox.innerHTML = "";
+
+
+    AVAILABLE_FIELDS.forEach(field => {
+
+
+        const currentButton =
+            document.createElement(
+                "button"
+            );
+
+
+        currentButton.className =
+            "field-btn";
+
+
+        const currentName =
+            document.createElement(
+                "span"
+            );
+
+
+        currentName.textContent =
+            field;
+
+
+        const plus1 =
+            document.createElement(
+                "span"
+            );
+
+
+        plus1.className =
+            "plus";
+
+
+        plus1.textContent =
+            "+";
+
+
+        currentButton.appendChild(
+            currentName
+        );
+
+
+        currentButton.appendChild(
+            plus1
+        );
+
+
+        currentButton.onclick =
+            function(){
+
+                addCurrentField(
+                    field
+                );
+
+            };
+
+
+        currentBox.appendChild(
+            currentButton
+        );
+
+
+
+        const outputButton =
+            document.createElement(
+                "button"
+            );
+
+
+        outputButton.className =
+            "field-btn";
+
+
+        const outputName =
+            document.createElement(
+                "span"
+            );
+
+
+        outputName.textContent =
+            field;
+
+
+        const plus2 =
+            document.createElement(
+                "span"
+            );
+
+
+        plus2.className =
+            "plus";
+
+
+        plus2.textContent =
+            "+";
+
+
+        outputButton.appendChild(
+            outputName
+        );
+
+
+        outputButton.appendChild(
+            plus2
+        );
+
+
+        outputButton.onclick =
+            function(){
+
+                addOutputField(
+                    field
+                );
+
+            };
+
+
+        outputBox.appendChild(
+            outputButton
+        );
+
+    });
+
+}
+
+
+/* ======================================
+   LOAD TXT
+====================================== */
+
+document
+.getElementById("fileInput")
+.addEventListener(
+    "change",
+    function(event){
+
+        const file =
+            event.target.files[0];
+
+
+        if(!file){
+
+            return;
+
+        }
+
+
+        document
+        .getElementById("fileName")
+        .textContent =
+            file.name;
+
+
+        const reader =
+            new FileReader();
+
+
+        reader.onload =
+            function(event){
+
+                /*
+                    Original text.
+
+                    NO trim()
+                    NO replace()
+                    NO symbol cleaning.
+                */
+
+                rawText =
+                    event.target.result;
+
+
+                lines =
+                    rawText.split(
+                        /\r?\n/
+                    );
+
+
+                document
+                .getElementById(
+                    "status"
+                )
+                .textContent =
+                    "✅ TXT file loaded successfully.";
+
+            };
+
+
+        reader.onerror =
+            function(){
+
+                document
+                .getElementById(
+                    "status"
+                )
+                .textContent =
+                    "❌ TXT file read করা যায়নি।";
+
+            };
+
+
+        reader.readAsText(
+            file,
+            "UTF-8"
+        );
+
+    }
+);
+
+
+/* ======================================
+   CURRENT FORMAT
+====================================== */
+
+function addCurrentField(field){
+
+    if(
+        currentFormat.includes(
+            field
+        )
+    ){
+
+        return;
+
+    }
+
+
+    currentFormat.push(
+        field
+    );
+
+
+    renderCurrentFormat();
+
+}
+
+
+function removeCurrentField(index){
+
+    currentFormat.splice(
+        index,
+        1
+    );
+
+
+    outputColumns =
+        outputColumns.map(
+            column =>
+
+                column.filter(
+                    field =>
+                        currentFormat.includes(
+                            field
+                        )
+                )
+
+        );
+
+
+    renderCurrentFormat();
+
+    renderOutput();
+
+}
+
+
+function renderCurrentFormat(){
+
+    const box =
+        document.getElementById(
+            "currentFormatChips"
+        );
+
+
+    box.innerHTML =
+        "";
+
+
+    currentFormat.forEach(
+        (field,index) => {
+
+
+            const chip =
+                document.createElement(
+                    "div"
+                );
+
+
+            chip.className =
+                "chip";
+
+
+            const text =
+                document.createElement(
+                    "div"
+                );
+
+
+            text.textContent =
+                field;
+
+
+            const remove =
+                document.createElement(
+                    "span"
+                );
+
+
+            remove.textContent =
+                "×";
+
+
+            remove.onclick =
+                function(){
+
+                    removeCurrentField(
+                        index
+                    );
+
+                };
+
+
+            chip.appendChild(
+                text
+            );
+
+
+            chip.appendChild(
+                remove
+            );
+
+
+            box.appendChild(
+                chip
+            );
+
+        }
+    );
+
+}
+
+
+/* ======================================
+   SELECT EXCEL COLUMN
+====================================== */
+
+function selectColumn(index){
+
+    selectedColumn =
+        index;
+
+
+    document
+    .querySelectorAll(
+        ".column-box"
+    )
+    .forEach(
+        box => {
+
+            box.classList.remove(
+                "active-column"
+            );
+
+        }
+    );
+
+
+    document
+    .querySelector(
+        `[data-column="${index}"]`
+    )
+    .classList.add(
+        "active-column"
+    );
+
+}
+
+
+/* ======================================
+   ADD OUTPUT FIELD
+====================================== */
+
+function addOutputField(field){
+
+    if(
+        !currentFormat.includes(
+            field
+        )
+    ){
+
+        alert(
+            field +
+            " Current TXT Format-এ নেই।"
+        );
+
+        return;
+
+    }
+
+
+    if(
+        outputColumns[
+            selectedColumn
+        ].includes(field)
+    ){
+
+        return;
+
+    }
+
+
+    outputColumns[
+        selectedColumn
+    ].push(
+        field
+    );
+
+
+    renderOutput();
+
+}
+
+
+function removeOutputField(
+    columnIndex,
+    fieldIndex
+){
+
+    outputColumns[
+        columnIndex
+    ].splice(
+        fieldIndex,
+        1
+    );
+
+
+    renderOutput();
+
+}
+
+
+function renderOutput(){
+
+    outputColumns.forEach(
+        (
+            column,
+            columnIndex
+        ) => {
+
+
+            const box =
+                document.getElementById(
+                    "outputCol" +
+                    columnIndex
+                );
+
+
+            box.innerHTML =
+                "";
+
+
+            column.forEach(
+                (
+                    field,
+                    fieldIndex
+                ) => {
+
+
+                    const chip =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    chip.className =
+                        "mini-chip";
+
+
+                    const text =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    text.textContent =
+                        field;
+
+
+                    const remove =
+                        document.createElement(
+                            "span"
+                        );
+
+
+                    remove.textContent =
+                        "×";
+
+
+                    remove.onclick =
+                        function(event){
+
+                            event.stopPropagation();
+
+
+                            removeOutputField(
+                                columnIndex,
+                                fieldIndex
+                            );
+
+                        };
+
+
+                    chip.appendChild(
+                        text
+                    );
+
+
+                    chip.appendChild(
+                        remove
+                    );
+
+
+                    box.appendChild(
+                        chip
+                    );
+
+                }
+            );
+
+        }
+    );
+
+}
+
+
+function clearOutput(){
+
+    outputColumns = [
+        [],
+        [],
+        [],
+        [],
+        []
+    ];
+
+
+    renderOutput();
+
+}
+
+
+/* ======================================
+   PARSE TXT LINE
+====================================== */
+
+function parseLine(line){
+
+    /*
+        ONLY | separator.
+
+        Original individual values
+        remain untouched.
+    */
+
+    return line.split("|");
+
+}
+
+
+/* ======================================
+   GET FIELD INDEX
+====================================== */
+
+function getFieldIndex(field){
+
+    return currentFormat.indexOf(
+        field
+    );
+
+}
+
+
+/* ======================================
+   GET UID + EMAIL
+====================================== */
+
+function getIdentityValues(line){
+
+    const parts =
+        parseLine(line);
+
+
+    const uidIndex =
+        getFieldIndex(
+            "UID"
+        );
+
+
+    const emailIndex =
+        getFieldIndex(
+            "Email"
+        );
+
+
+    let uid =
+        null;
+
+
+    let email =
+        null;
+
+
+    if(
+        uidIndex !== -1 &&
+        parts[uidIndex] !== undefined
+    ){
+
+        uid =
+            parts[uidIndex];
+
+    }
+
+
+    if(
+        emailIndex !== -1 &&
+        parts[emailIndex] !== undefined
+    ){
+
+        email =
+            parts[emailIndex];
+
+    }
+
+
+    return {
+        uid,
+        email
+    };
+
+}
+
+
+/* ======================================
+   FIND UID / EMAIL DUPLICATES
+====================================== */
+
+function findIdentityDuplicates(
+    sourceLines
+){
+
+    const uidMap =
+        new Map();
+
+
+    const emailMap =
+        new Map();
+
+
+    sourceLines.forEach(
+        (line,index) => {
+
+
+            if(
+                line.length === 0
+            ){
+
+                return;
+
+            }
+
+
+            const parts =
+                parseLine(line);
+
+
+            if(
+                parts.length <
+                currentFormat.length
+            ){
+
+                return;
+
+            }
+
+
+            const identity =
+                getIdentityValues(
+                    line
+                );
+
+
+            /*
+                UID exact comparison.
+
+                Empty value ignored.
+            */
+
+            if(
+                identity.uid !== null &&
+                identity.uid !== ""
+            ){
+
+                if(
+                    !uidMap.has(
+                        identity.uid
+                    )
+                ){
+
+                    uidMap.set(
+                        identity.uid,
+                        []
+                    );
+
+                }
+
+
+                uidMap
+                .get(identity.uid)
+                .push(index + 1);
+
+            }
+
+
+            /*
+                Email exact comparison.
+
+                No lowercase.
+                No trim.
+                No modification.
+            */
+
+            if(
+                identity.email !== null &&
+                identity.email !== ""
+            ){
+
+                if(
+                    !emailMap.has(
+                        identity.email
+                    )
+                ){
+
+                    emailMap.set(
+                        identity.email,
+                        []
+                    );
+
+                }
+
+
+                emailMap
+                .get(identity.email)
+                .push(index + 1);
+
+            }
+
+        }
+    );
+
+
+    const duplicateUIDs =
+        new Map();
+
+
+    const duplicateEmails =
+        new Map();
+
+
+    uidMap.forEach(
+        (
+            lineNumbers,
+            value
+        ) => {
+
+            if(
+                lineNumbers.length > 1
+            ){
+
+                duplicateUIDs.set(
+                    value,
+                    lineNumbers
+                );
+
+            }
+
+        }
+    );
+
+
+    emailMap.forEach(
+        (
+            lineNumbers,
+            value
+        ) => {
+
+            if(
+                lineNumbers.length > 1
+            ){
+
+                duplicateEmails.set(
+                    value,
+                    lineNumbers
+                );
+
+            }
+
+        }
+    );
+
+
+    return {
+
+        duplicateUIDs,
+
+        duplicateEmails
+
+    };
+
+}
+
+
+/* ======================================
+   CHECK IF LINE SHOULD BE COLOURED
+====================================== */
+
+function isDuplicateIdentityLine(
+    line,
+    duplicates
+){
+
+    const identity =
+        getIdentityValues(
+            line
+        );
+
+
+    const uidDuplicate =
+
+        identity.uid !== null &&
+        identity.uid !== "" &&
+        duplicates
+        .duplicateUIDs
+        .has(identity.uid);
+
+
+    const emailDuplicate =
+
+        identity.email !== null &&
+        identity.email !== "" &&
+        duplicates
+        .duplicateEmails
+        .has(identity.email);
+
+
+    /*
+        UID OR Email
+    */
+
+    return (
+        uidDuplicate ||
+        emailDuplicate
+    );
+
+}
+
+
+/* ======================================
+   BUILD EXCEL OUTPUT ROW
+====================================== */
+
+function buildOutputRow(parts){
+
+    const fieldMap = {};
+
+
+    currentFormat.forEach(
+        (field,index) => {
+
+
+            if(
+                parts[index] !== undefined
+            ){
+
+                fieldMap[field] =
+                    parts[index];
+
+            }
+
+            else{
+
+                fieldMap[field] =
+                    "";
+
+            }
+
+        }
+    );
+
+
+    return outputColumns.map(
+        column => {
+
+
+            const values =
+                column.map(
+                    field => {
+
+
+                        if(
+                            fieldMap[field]
+                            !== undefined
+                        ){
+
+                            return fieldMap[
+                                field
+                            ];
+
+                        }
+
+
+                        return "";
+
+                    }
+                );
+
+
+            /*
+                Multiple fields
+                SAME CELL.
+
+                EXACT "|" separator.
+            */
+
+            return values.join("|");
+
+        }
+    );
+
+}
+
+
+/* ======================================
+   GET CONVERTED DATA
+====================================== */
+
+function getConvertedRows(){
+
+    const data = [];
+
+
+    const duplicates =
+        findIdentityDuplicates(
+            lines
+        );
+
+
+    let skipped =
+        0;
+
+
+    for(
+        const line of lines
+    ){
+
+        if(
+            line.length === 0
+        ){
+
+            continue;
+
+        }
+
+
+        const parts =
+            parseLine(line);
+
+
+        if(
+            parts.length <
+            currentFormat.length
+        ){
+
+            skipped++;
+
+            continue;
+
+        }
+
+
+        data.push({
+
+            originalLine:
+                line,
+
+            values:
+                buildOutputRow(
+                    parts
+                ),
+
+            duplicate:
+                isDuplicateIdentityLine(
+                    line,
+                    duplicates
+                )
+
+        });
+
+    }
+
+
+    return {
+
+        data,
+
+        skipped,
+
+        duplicates
+
+    };
+
+}
+
+
+/* ======================================
+   VALIDATION
+====================================== */
+
+function validateBeforeOutput(){
+
+    if(
+        !rawText
+    ){
+
+        alert(
+            "আগে TXT file upload করো।"
+        );
+
+        return false;
+
+    }
+
+
+    if(
+        currentFormat.length === 0
+    ){
+
+        alert(
+            "Current TXT Format select করো।"
+        );
+
+        return false;
+
+    }
+
+
+    if(
+        !outputColumns.some(
+            column =>
+                column.length > 0
+        )
+    ){
+
+        alert(
+            "Excel Output Format select করো।"
+        );
+
+        return false;
+
+    }
+
+
+    return true;
+
+}
+
+
+/* ======================================
+   PREVIEW
+====================================== */
+
+function showPreview(){
+
+    if(
+        !validateBeforeOutput()
+    ){
+
+        return;
+
+    }
+
+
+    const result =
+        getConvertedRows();
+
+
+    const body =
+        document.getElementById(
+            "previewBody"
+        );
+
+
+    body.innerHTML =
+        "";
+
+
+    let shown =
+        0;
+
+
+    result.data.forEach(
+        item => {
+
+
+            if(
+                shown >= 10
+            ){
+
+                return;
+
+            }
+
+
+            const tr =
+                document.createElement(
+                    "tr"
+                );
+
+
+            if(
+                item.duplicate
+            ){
+
+                tr.classList.add(
+                    "preview-duplicate"
+                );
+
+            }
+
+
+            item.values.forEach(
+                value => {
+
+
+                    const td =
+                        document.createElement(
+                            "td"
+                        );
+
+
+                    td.textContent =
+                        value;
+
+
+                    td.title =
+                        value;
+
+
+                    tr.appendChild(
+                        td
+                    );
+
+                }
+            );
+
+
+            body.appendChild(
+                tr
+            );
+
+
+            shown++;
+
+        }
+    );
+
+
+    document
+    .getElementById(
+        "previewTable"
+    )
+    .style.display =
+        "table";
+
+
+    const duplicateRows =
+        result.data.filter(
+            item =>
+                item.duplicate
+        ).length;
+
+
+    document
+    .getElementById(
+        "previewMessage"
+    )
+    .textContent =
+        "Preview: " +
+        shown +
+        " rows | Total Valid: " +
+        result.data.length +
+        " | Duplicate Highlight Rows: " +
+        duplicateRows;
+
+}
+
+
+/* ======================================
+   COPY FOR EXCEL
+====================================== */
+
+async function copyExcelData(){
+
+    if(
+        !validateBeforeOutput()
+    ){
+
+        return;
+
+    }
+
+
+    const result =
+        getConvertedRows();
+
+
+    /*
+        Excel paste format:
+
+        Column separator = TAB
+        Row separator = NEW LINE
+
+        তাই paste করলে A-E
+        আলাদা column-এ যাবে।
+    */
+
+    const copiedRows =
+        result.data.map(
+            item =>
+
+                item.values.join(
+                    "\t"
+                )
+
+        );
+
+
+    /*
+        Same 10 blank rows
+        added after data.
+    */
+
+    for(
+        let i = 0;
+        i < 10;
+        i++
+    ){
+
+        copiedRows.push(
+            "\t\t\t\t"
+        );
+
+    }
+
+
+    const clipboardText =
+        copiedRows.join(
+            "\n"
+        );
+
+
+    try{
+
+        await navigator
+        .clipboard
+        .writeText(
+            clipboardText
+        );
+
+
+        document
+        .getElementById(
+            "status"
+        )
+        .textContent =
+            "✅ Excel Data Copied!\n" +
+            "Rows: " +
+            result.data.length +
+            "\nExtra Blank Rows: 10\n\n" +
+            "এখন Excel-এর A1 cell select করে Paste করো।";
+
+    }
+
+    catch(error){
+
+        /*
+            Fallback for browsers
+            where clipboard API fails.
+        */
+
+        const temp =
+            document.createElement(
+                "textarea"
+            );
+
+
+        temp.value =
+            clipboardText;
+
+
+        document.body.appendChild(
+            temp
+        );
+
+
+        temp.select();
+
+
+        document.execCommand(
+            "copy"
+        );
+
+
+        document.body.removeChild(
+            temp
+        );
+
+
+        document
+        .getElementById(
+            "status"
+        )
+        .textContent =
+            "✅ Excel Data Copied!\n" +
+            "এখন Excel-এ Paste করো।";
+
+    }
+
+}
+
+
+/* ======================================
+   CONVERT AND DOWNLOAD XLSX
+====================================== */
+
+function convertAndDownload(){
+
+    if(
+        !validateBeforeOutput()
+    ){
+
+        return;
+
+    }
+
+
+    const result =
+        getConvertedRows();
+
+
+    /*
+        Header.
+    */
 
     const rows = [
-      [
-        "Column A",
-        "Column B",
-        "Column C",
-        "Column D",
-        "Column E"
-      ]
+
+        [
+            "Column A",
+            "Column B",
+            "Column C",
+            "Column D",
+            "Column E"
+        ]
+
     ];
 
-    let converted = 0;
-    let skipped = 0;
 
-    for (const line of lines) {
+    const duplicateExcelRows =
+        [];
 
-      if (line.length === 0) {
-        continue;
-      }
 
-      const parts = line.split("|");
+    result.data.forEach(
+        item => {
 
-      if (parts.length < 8) {
-        skipped++;
-        continue;
-      }
 
-      const columnA = parts[0];
-      const columnB = parts[1];
-      const columnC = parts[2];
+            rows.push(
+                item.values
+            );
 
-      // Preserve these pipes exactly
-      const columnD =
-        parts[3] + "|" +
-        parts[4] + "|" +
-        parts[5] + "|" +
-        parts[6];
 
-      // Remaining content
-      const columnE =
-        parts.slice(7).join("|");
+            /*
+                rows.length is now
+                the Excel row number.
+            */
 
-      rows.push([
-        columnA,
-        columnB,
-        columnC,
-        columnD,
-        columnE
-      ]);
+            if(
+                item.duplicate
+            ){
 
-      converted++;
+                duplicateExcelRows.push(
+                    rows.length
+                );
+
+            }
+
+        }
+    );
+
+
+    /*
+        EXACTLY 10 BLANK ROWS.
+
+        Example:
+
+        19 data rows
+        +
+        10 blanks
+        =
+        29 rows under header.
+    */
+
+    for(
+        let i = 0;
+        i < 10;
+        i++
+    ){
+
+        rows.push(
+            [
+                "",
+                "",
+                "",
+                "",
+                ""
+            ]
+        );
+
     }
+
 
     const worksheet =
-      XLSX.utils.aoa_to_sheet(rows);
+        XLSX.utils.aoa_to_sheet(
+            rows
+        );
 
-    // Force every cell to text
-    for (const cellAddress in worksheet) {
 
-      if (cellAddress.startsWith("!")) {
-        continue;
-      }
+    /*
+        FORCE EVERY CELL TO TEXT.
 
-      const cell = worksheet[cellAddress];
+        This prevents unwanted
+        automatic Excel conversion
+        as much as possible.
+    */
 
-      if (cell.v !== undefined && cell.v !== null) {
-        cell.v = String(cell.v);
-        cell.t = "s";
-        cell.z = "@";
-      }
+    for(
+        const address
+        in worksheet
+    ){
+
+        if(
+            address.startsWith("!")
+        ){
+
+            continue;
+
+        }
+
+
+        const cell =
+            worksheet[address];
+
+
+        if(
+            cell.v !== undefined &&
+            cell.v !== null
+        ){
+
+            cell.v =
+                String(cell.v);
+
+
+            cell.t =
+                "s";
+
+
+            cell.z =
+                "@";
+
+        }
+
     }
 
+
+    /*
+        Header style.
+    */
+
+    for(
+        let col = 0;
+        col < 5;
+        col++
+    ){
+
+        const address =
+            XLSX.utils.encode_cell({
+
+                r:0,
+
+                c:col
+
+            });
+
+
+        if(
+            worksheet[address]
+        ){
+
+            worksheet[address].s = {
+
+                fill:{
+                    fgColor:{
+                        rgb:"263D56"
+                    }
+                },
+
+                font:{
+                    color:{
+                        rgb:"FFFFFF"
+                    },
+
+                    bold:true
+                },
+
+                alignment:{
+                    horizontal:"center"
+                }
+
+            };
+
+        }
+
+    }
+
+
+    /*
+        DUPLICATE FULL ROW STYLE.
+
+        UID OR Email duplicate
+        হলে A:E পুরো row colour.
+    */
+
+    duplicateExcelRows.forEach(
+        excelRowNumber => {
+
+
+            const rowIndex =
+                excelRowNumber - 1;
+
+
+            for(
+                let col = 0;
+                col < 5;
+                col++
+            ){
+
+                const address =
+                    XLSX.utils.encode_cell({
+
+                        r:rowIndex,
+
+                        c:col
+
+                    });
+
+
+                if(
+                    !worksheet[address]
+                ){
+
+                    worksheet[address] = {
+
+                        t:"s",
+
+                        v:""
+
+                    };
+
+                }
+
+
+                worksheet[address].s = {
+
+                    fill:{
+                        fgColor:{
+                            rgb:"FFD4DF"
+                        }
+                    },
+
+                    font:{
+                        color:{
+                            rgb:"A11237"
+                        },
+
+                        bold:true
+                    },
+
+                    border:{
+
+                        top:{
+                            style:"thin",
+                            color:{
+                                rgb:"FF6B92"
+                            }
+                        },
+
+                        bottom:{
+                            style:"thin",
+                            color:{
+                                rgb:"FF6B92"
+                            }
+                        }
+
+                    }
+
+                };
+
+            }
+
+        }
+    );
+
+
+    /*
+        Column width.
+    */
+
     worksheet["!cols"] = [
-      { wch: 25 },
-      { wch: 25 },
-      { wch: 30 },
-      { wch: 70 },
-      { wch: 100 }
+
+        {wch:30},
+
+        {wch:30},
+
+        {wch:65},
+
+        {wch:100},
+
+        {wch:40}
+
     ];
 
-    const workbook =
-      XLSX.utils.book_new();
 
-    XLSX.utils.book_append_sheet(
-      workbook,
-      worksheet,
-      "Data"
+    const workbook =
+        XLSX.utils.book_new();
+
+
+    XLSX.utils
+    .book_append_sheet(
+
+        workbook,
+
+        worksheet,
+
+        "Mahi xD Data"
+
     );
+
 
     XLSX.writeFile(
-      workbook,
-      "converted.xlsx"
+
+        workbook,
+
+        "Mahi_xD_Converted.xlsx"
+
     );
 
-    status.textContent =
-      "Done!\n" +
-      "Converted: " + converted +
-      "\nSkipped: " + skipped;
-  };
 
-  reader.onerror = function() {
-    status.textContent = "Could not read file.";
-  };
+    const duplicateRows =
+        result.data.filter(
+            item =>
+                item.duplicate
+        ).length;
 
-  reader.readAsText(file, "UTF-8");
+
+    document
+    .getElementById(
+        "status"
+    )
+    .textContent =
+
+        "✅ Conversion Complete!\n" +
+
+        "Converted: " +
+        result.data.length +
+
+        "\nSkipped: " +
+        result.skipped +
+
+        "\nDuplicate UID Groups: " +
+        result
+        .duplicates
+        .duplicateUIDs
+        .size +
+
+        "\nDuplicate Email Groups: " +
+        result
+        .duplicates
+        .duplicateEmails
+        .size +
+
+        "\nHighlighted Rows: " +
+        duplicateRows +
+
+        "\nExtra Blank Rows: 10";
+
 }
+
+
+/* ======================================
+   PASTE DUPLICATE CHECKER
+====================================== */
+
+function checkPastedDuplicates(){
+
+    const text =
+        document
+        .getElementById(
+            "duplicateInput"
+        )
+        .value;
+
+
+    const status =
+        document
+        .getElementById(
+            "duplicateStatus"
+        );
+
+
+    if(
+        text.length === 0
+    ){
+
+        status.textContent =
+            "❌ আগে data paste করো।";
+
+        return;
+
+    }
+
+
+    if(
+        currentFormat.length === 0
+    ){
+
+        status.textContent =
+            "❌ আগে উপরে Current TXT Format select করো।";
+
+        return;
+
+    }
+
+
+    const pastedLines =
+        text.split(
+            /\r?\n/
+        );
+
+
+    const duplicates =
+        findIdentityDuplicates(
+            pastedLines
+        );
+
+
+    const body =
+        document
+        .getElementById(
+            "duplicateBody"
+        );
+
+
+    body.innerHTML =
+        "";
+
+
+    let validLineCount =
+        0;
+
+
+    pastedLines.forEach(
+        line => {
+
+            if(
+                line.length !== 0
+            ){
+
+                validLineCount++;
+
+            }
+
+        }
+    );
+
+
+    /*
+        UID duplicates
+    */
+
+    duplicates
+    .duplicateUIDs
+    .forEach(
+        (
+            lineNumbers,
+            uid
+        ) => {
+
+
+            addDuplicateResultRow(
+
+                "UID",
+
+                uid,
+
+                lineNumbers
+
+            );
+
+        }
+    );
+
+
+    /*
+        EMAIL duplicates
+    */
+
+    duplicates
+    .duplicateEmails
+    .forEach(
+        (
+            lineNumbers,
+            email
+        ) => {
+
+
+            addDuplicateResultRow(
+
+                "Email / Hotmail",
+
+                email,
+
+                lineNumbers
+
+            );
+
+        }
+    );
+
+
+    document
+    .getElementById(
+        "duplicateSummary"
+    )
+    .style.display =
+        "grid";
+
+
+    document
+    .getElementById(
+        "dupTotalLines"
+    )
+    .textContent =
+        validLineCount;
+
+
+    document
+    .getElementById(
+        "uidDuplicateCount"
+    )
+    .textContent =
+        duplicates
+        .duplicateUIDs
+        .size;
+
+
+    document
+    .getElementById(
+        "emailDuplicateCount"
+    )
+    .textContent =
+        duplicates
+        .duplicateEmails
+        .size;
+
+
+    const totalGroups =
+
+        duplicates
+        .duplicateUIDs
+        .size
+
+        +
+
+        duplicates
+        .duplicateEmails
+        .size;
+
+
+    if(
+        totalGroups === 0
+    ){
+
+        document
+        .getElementById(
+            "duplicateTable"
+        )
+        .style.display =
+            "none";
+
+
+        status.textContent =
+            "✅ কোনো duplicate UID বা Email পাওয়া যায়নি।";
+
+    }
+
+    else{
+
+        document
+        .getElementById(
+            "duplicateTable"
+        )
+        .style.display =
+            "table";
+
+
+        status.textContent =
+            "⚠ Duplicate পাওয়া গেছে।\n" +
+            "UID Groups: " +
+            duplicates
+            .duplicateUIDs
+            .size +
+            "\nEmail Groups: " +
+            duplicates
+            .duplicateEmails
+            .size;
+
+    }
+
+}
+
+
+/* ======================================
+   DUP TABLE ROW
+====================================== */
+
+function addDuplicateResultRow(
+    type,
+    value,
+    lineNumbers
+){
+
+    const tr =
+        document.createElement(
+            "tr"
+        );
+
+
+    const typeTd =
+        document.createElement(
+            "td"
+        );
+
+
+    typeTd.textContent =
+        type;
+
+
+    const valueTd =
+        document.createElement(
+            "td"
+        );
+
+
+    valueTd.textContent =
+        value;
+
+
+    valueTd.className =
+        "duplicate-value";
+
+
+    const countTd =
+        document.createElement(
+            "td"
+        );
+
+
+    countTd.textContent =
+        lineNumbers.length;
+
+
+    const lineTd =
+        document.createElement(
+            "td"
+        );
+
+
+    lineTd.textContent =
+        lineNumbers.join(
+            ", "
+        );
+
+
+    tr.appendChild(
+        typeTd
+    );
+
+
+    tr.appendChild(
+        valueTd
+    );
+
+
+    tr.appendChild(
+        countTd
+    );
+
+
+    tr.appendChild(
+        lineTd
+    );
+
+
+    document
+    .getElementById(
+        "duplicateBody"
+    )
+    .appendChild(
+        tr
+    );
+
+}
+
+
+/* ======================================
+   CLEAR DUP CHECKER
+====================================== */
+
+function clearDuplicateChecker(){
+
+    document
+    .getElementById(
+        "duplicateInput"
+    )
+    .value =
+        "";
+
+
+    document
+    .getElementById(
+        "duplicateBody"
+    )
+    .innerHTML =
+        "";
+
+
+    document
+    .getElementById(
+        "duplicateTable"
+    )
+    .style.display =
+        "none";
+
+
+    document
+    .getElementById(
+        "duplicateSummary"
+    )
+    .style.display =
+        "none";
+
+
+    document
+    .getElementById(
+        "duplicateStatus"
+    )
+    .textContent =
+        "";
+
+}
+
+
+/* ======================================
+   START
+====================================== */
+
+buildFieldButtons();
+
 </script>
 
 </body>
